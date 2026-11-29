@@ -6,7 +6,15 @@ Built with [Rojo](https://rojo.space): the code lives here as files and syncs li
 
 ---
 
-## Quick start
+## Easiest way to play (no installs)
+
+1. Download **[`build/SunsetCityRP.rbxlx`](build/SunsetCityRP.rbxlx)**: open it on GitHub, then click the **Download raw file** button.
+2. Open it in Roblox Studio: double-click the file, or use **File → Open from File**.
+3. Press **Play** ▶️
+
+Studio runs on Windows and Mac only, not phones. The place file is rebuilt from `src/` with `python3 tools/build_place.py`.
+
+## Quick start (Rojo, for live-syncing code)
 
 1. **Install the tools** (one time). Install [Aftman](https://github.com/LPGhatguy/aftman), then from this folder run:
    ```bash

@@ -1,0 +1,3011 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" version="4"><Item class="Workspace" referent="RBX00000003"><Properties><string name="Name">Workspace</string></Properties><Item class="Part" referent="RBX00000001"><Properties><string name="Name">Baseplate</string><CoordinateFrame name="CFrame"><X>0</X><Y>-8</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>2048</X><Y>16</Y><Z>2048</Z></Vector3><bool name="Anchored">true</bool><Color3uint8 name="Color3uint8">4284193356</Color3uint8><token name="TopSurface">0</token><token name="BottomSurface">0</token><token name="Material">1280</token></Properties></Item><Item class="SpawnLocation" referent="RBX00000002"><Properties><string name="Name">SpawnLocation</string><CoordinateFrame name="CFrame"><X>0</X><Y>0.5</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame><Vector3 name="size"><X>12</X><Y>1</Y><Z>12</Z></Vector3><bool name="Anchored">true</bool><Color3uint8 name="Color3uint8">4294937164</Color3uint8><token name="TopSurface">0</token><token name="BottomSurface">0</token><bool name="Neutral">true</bool><int name="Duration">0</int></Properties></Item></Item><Item class="ReplicatedStorage" referent="RBX0000000D"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX0000000C"><Properties><string name="Name">Shared</string></Properties><Item class="Folder" referent="RBX00000009"><Properties><string name="Name">Config</string></Properties><Item class="ModuleScript" referent="RBX00000004"><Properties><string name="Name">Customization</string><ProtectedString name="Source"><![CDATA[--[[
+	Customization.luau
+	Whitelisted character options. The server ONLY accepts ids listed here,
+	so players can never inject arbitrary assets.
+
+	AssetId 0 = "none / keep the player's own item".
+	TODO: fill in classic Shirt / Pants / hair accessory asset ids from the
+	Creator Store (ones you own or that are free to use).
+]]
+
+export type Option = { Id: string, Name: string, AssetId: number }
+export type SkinTone = { Id: string, Name: string, Color: Color3 }
+export type ScaleOption = { Id: string, Name: string, Height: number, Width: number }
+
+local Customization = {
+	SkinTones = {
+		{ Id = "porcelain", Name = "Porcelain", Color = Color3.fromRGB(255, 224, 196) },
+		{ Id = "sand", Name = "Sand", Color = Color3.fromRGB(234, 192, 158) },
+		{ Id = "honey", Name = "Honey", Color = Color3.fromRGB(204, 142, 105) },
+		{ Id = "bronze", Name = "Bronze", Color = Color3.fromRGB(160, 105, 72) },
+		{ Id = "espresso", Name = "Espresso", Color = Color3.fromRGB(105, 64, 40) },
+		{ Id = "ebony", Name = "Ebony", Color = Color3.fromRGB(66, 40, 26) },
+	} :: { SkinTone },
+
+	Shirts = {
+		{ Id = "own", Name = "My Avatar's Shirt", AssetId = 0 },
+		{ Id = "white_tee", Name = "White Tee", AssetId = 0 }, -- TODO asset id
+		{ Id = "flannel", Name = "Flannel", AssetId = 0 }, -- TODO asset id
+		{ Id = "hoodie", Name = "Hoodie", AssetId = 0 }, -- TODO asset id
+	} :: { Option },
+
+	Pants = {
+		{ Id = "own", Name = "My Avatar's Pants", AssetId = 0 },
+		{ Id = "jeans", Name = "Blue Jeans", AssetId = 0 }, -- TODO asset id
+		{ Id = "joggers", Name = "Joggers", AssetId = 0 }, -- TODO asset id
+	} :: { Option },
+
+	Hair = {
+		{ Id = "own", Name = "My Avatar's Hair", AssetId = 0 },
+		{ Id = "short", Name = "Short Cut", AssetId = 0 }, -- TODO accessory id
+		{ Id = "long", Name = "Long Waves", AssetId = 0 }, -- TODO accessory id
+	} :: { Option },
+
+	BodyScales = {
+		{ Id = "short", Name = "Short", Height = 0.9, Width = 0.95 },
+		{ Id = "average", Name = "Average", Height = 1.0, Width = 1.0 },
+		{ Id = "tall", Name = "Tall", Height = 1.1, Width = 1.0 },
+	} :: { ScaleOption },
+
+	Default = {
+		SkinTone = "sand",
+		Shirt = "own",
+		Pants = "own",
+		Hair = "own",
+		BodyScale = "average",
+	},
+}
+
+-- Map outfit field -> option list, used by both server validation and client UI.
+Customization.Fields = {
+	SkinTone = Customization.SkinTones,
+	Shirt = Customization.Shirts,
+	Pants = Customization.Pants,
+	Hair = Customization.Hair,
+	BodyScale = Customization.BodyScales,
+}
+
+function Customization.Find(field: string, id: string): any?
+	local list = Customization.Fields[field]
+	if not list then
+		return nil
+	end
+	for _, option in list do
+		if option.Id == id then
+			return option
+		end
+	end
+	return nil
+end
+
+return Customization
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000005"><Properties><string name="Name">Economy</string><ProtectedString name="Source"><![CDATA[--[[
+	Economy.luau
+	Global money and save settings. Tweak balance here, not in the services.
+]]
+
+local Economy = {
+	CurrencySymbol = "$",
+
+	StartingCash = 750,
+	StartingBank = 0,
+
+	-- Hard cap so a bug or exploit can't create absurd numbers.
+	MaxBalance = 1_000_000_000,
+
+	-- How often (seconds) every loaded profile is saved.
+	AutosaveInterval = 120,
+
+	-- Vehicle every new player owns for free.
+	StarterVehicle = "Hatchback",
+}
+
+return Economy
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000006"><Properties><string name="Name">Houses</string><ProtectedString name="Source"><![CDATA[--[[
+	Houses.luau
+	Houses players can buy and place on their plot.
+
+	ModelName: name of a Model inside ServerStorage.HouseModels. Its PrimaryPart
+	           (or pivot) should sit at the bottom-centre of the house.
+	           If the model is missing, a placeholder box is built instead
+	           so you can test before your builds are ready.
+	Footprint: size of the placeholder box (studs).
+]]
+
+export type HouseInfo = {
+	DisplayName: string,
+	Price: number,
+	ModelName: string,
+	Footprint: Vector3,
+	Color: Color3,
+	LayoutOrder: number,
+}
+
+local Houses: { [string]: HouseInfo } = {
+	StarterBungalow = {
+		DisplayName = "Starter Bungalow",
+		Price = 0, -- every player can claim this one for free
+		ModelName = "StarterBungalow",
+		Footprint = Vector3.new(24, 12, 20),
+		Color = Color3.fromRGB(235, 222, 199),
+		LayoutOrder = 1,
+	},
+
+	SuburbanHome = {
+		DisplayName = "Suburban Home",
+		Price = 12_000,
+		ModelName = "SuburbanHome",
+		Footprint = Vector3.new(34, 16, 28),
+		Color = Color3.fromRGB(176, 196, 222),
+		LayoutOrder = 2,
+	},
+
+	ModernVilla = {
+		DisplayName = "Modern Villa",
+		Price = 55_000,
+		ModelName = "ModernVilla",
+		Footprint = Vector3.new(44, 20, 36),
+		Color = Color3.fromRGB(245, 245, 245),
+		LayoutOrder = 3,
+	},
+
+	HillsideMansion = {
+		DisplayName = "Hillside Mansion",
+		Price = 180_000,
+		ModelName = "HillsideMansion",
+		Footprint = Vector3.new(56, 26, 46),
+		Color = Color3.fromRGB(222, 184, 135),
+		LayoutOrder = 4,
+	},
+}
+
+return Houses
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000007"><Properties><string name="Name">Jobs</string><ProtectedString name="Source"><![CDATA[--[[
+	Jobs.luau
+	Every job in Sunset City. Add a job by adding an entry here, then place
+	parts in Workspace tagged "JobTask" with the attribute JobId = "<key>".
+
+	WagePerMinute: paid automatically while clocked in.
+	TaskPay:       paid each time the player completes a task prompt.
+	TaskCooldown:  seconds before the SAME task part pays that player again.
+	Uniform:       optional classic Shirt/Pants asset ids (0 = keep own outfit).
+]]
+
+export type JobInfo = {
+	DisplayName: string,
+	Description: string,
+	TeamColor: string, -- BrickColor name
+	WagePerMinute: number,
+	TaskPay: number,
+	TaskCooldown: number,
+	TaskVerb: string, -- ProximityPrompt action text
+	LayoutOrder: number,
+	Uniform: { Shirt: number, Pants: number }?,
+}
+
+local Jobs: { [string]: JobInfo } = {
+	Police = {
+		DisplayName = "Police Officer",
+		Description = "Patrol Sunset City and respond to calls.",
+		TeamColor = "Really blue",
+		WagePerMinute = 40,
+		TaskPay = 35,
+		TaskCooldown = 45,
+		TaskVerb = "Respond to call",
+		LayoutOrder = 1,
+		Uniform = { Shirt = 0, Pants = 0 }, -- TODO: add uniform asset ids
+	},
+
+	Paramedic = {
+		DisplayName = "Paramedic",
+		Description = "Treat patients and keep the city healthy.",
+		TeamColor = "Persimmon",
+		WagePerMinute = 40,
+		TaskPay = 35,
+		TaskCooldown = 45,
+		TaskVerb = "Treat patient",
+		LayoutOrder = 2,
+	},
+
+	Firefighter = {
+		DisplayName = "Firefighter",
+		Description = "Put out fires across the city.",
+		TeamColor = "Bright red",
+		WagePerMinute = 38,
+		TaskPay = 40,
+		TaskCooldown = 50,
+		TaskVerb = "Extinguish",
+		LayoutOrder = 3,
+	},
+
+	DinerCook = {
+		DisplayName = "Diner Cook",
+		Description = "Flip burgers at the Sundown Diner.",
+		TeamColor = "Bright yellow",
+		WagePerMinute = 25,
+		TaskPay = 15,
+		TaskCooldown = 10,
+		TaskVerb = "Cook order",
+		LayoutOrder = 4,
+	},
+
+	Mechanic = {
+		DisplayName = "Mechanic",
+		Description = "Repair cars at the Boulevard Garage.",
+		TeamColor = "Dark stone grey",
+		WagePerMinute = 30,
+		TaskPay = 25,
+		TaskCooldown = 20,
+		TaskVerb = "Repair",
+		LayoutOrder = 5,
+	},
+
+	TaxiDriver = {
+		DisplayName = "Taxi Driver",
+		Description = "Pick up passengers and drive them across town.",
+		TeamColor = "New Yeller",
+		WagePerMinute = 22,
+		TaskPay = 30,
+		TaskCooldown = 30,
+		TaskVerb = "Pick up passenger",
+		LayoutOrder = 6,
+	},
+}
+
+return Jobs
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000008"><Properties><string name="Name">Vehicles</string><ProtectedString name="Source"><![CDATA[--[[
+	Vehicles.luau
+	The Sunset City dealership.
+
+	ModelName: name of a Model inside ServerStorage.VehicleModels. The model must
+	           contain a VehicleSeat and have its PrimaryPart set. Any chassis
+	           works (your own, or a free chassis kit from the Creator Store).
+	           If it's missing, a placeholder is spawned so you can test.
+]]
+
+export type VehicleInfo = {
+	DisplayName: string,
+	Price: number,
+	ModelName: string,
+	Category: string,
+	Color: Color3,
+	LayoutOrder: number,
+}
+
+local Vehicles: { [string]: VehicleInfo } = {
+	Hatchback = {
+		DisplayName = "City Hatchback",
+		Price = 0, -- starter car (see Economy.StarterVehicle)
+		ModelName = "Hatchback",
+		Category = "Compact",
+		Color = Color3.fromRGB(220, 80, 70),
+		LayoutOrder = 1,
+	},
+
+	Sedan = {
+		DisplayName = "Family Sedan",
+		Price = 6_500,
+		ModelName = "Sedan",
+		Category = "Sedan",
+		Color = Color3.fromRGB(70, 110, 180),
+		LayoutOrder = 2,
+	},
+
+	Pickup = {
+		DisplayName = "Ranch Pickup",
+		Price = 14_000,
+		ModelName = "Pickup",
+		Category = "Truck",
+		Color = Color3.fromRGB(90, 90, 90),
+		LayoutOrder = 3,
+	},
+
+	SportsCoupe = {
+		DisplayName = "Sunset GT Coupe",
+		Price = 48_000,
+		ModelName = "SportsCoupe",
+		Category = "Sports",
+		Color = Color3.fromRGB(255, 140, 40),
+		LayoutOrder = 4,
+	},
+}
+
+return Vehicles
+]]></ProtectedString></Properties></Item></Item><Item class="ModuleScript" referent="RBX0000000A"><Properties><string name="Name">Format</string><ProtectedString name="Source"><![CDATA[--[[
+	Format.luau
+	Small display helpers shared by server and client.
+]]
+
+local Economy = require(script.Parent.Config.Economy)
+
+local Format = {}
+
+-- 1234567 -> "$1,234,567"
+function Format.Money(amount: number): string
+	local negative = amount < 0
+	local digits = tostring(math.floor(math.abs(amount)))
+	local withCommas = digits:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	if withCommas:sub(1, 1) == "," then
+		withCommas = withCommas:sub(2)
+	end
+	return (if negative then "-" else "") .. Economy.CurrencySymbol .. withCommas
+end
+
+-- Returns config entries as an array sorted by LayoutOrder, each with an `Id` field.
+function Format.Sorted<T>(dict: { [string]: T }): { { Id: string, Info: T } }
+	local list = {}
+	for id, info in dict do
+		table.insert(list, { Id = id, Info = info })
+	end
+	table.sort(list, function(a, b)
+		local ao = (a.Info :: any).LayoutOrder or 0
+		local bo = (b.Info :: any).LayoutOrder or 0
+		if ao == bo then
+			return a.Id < b.Id
+		end
+		return ao < bo
+	end)
+	return list
+end
+
+return Format
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000000B"><Properties><string name="Name">Net</string><ProtectedString name="Source"><![CDATA[--[[
+	Net.luau
+	Single place that defines every remote. The server creates them; clients wait
+	for them. Server handlers get rate limiting and error isolation for free.
+
+	Server:  Net.Handle("BuyHouse", function(player, houseId) return true, "Bought!" end)
+	         Net.Event("Notify"):FireClient(player, "Hello")
+	Client:  local ok, msg = Net.Function("BuyHouse"):InvokeServer("ModernVilla")
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+-- Client -> server requests. Each handler returns (success: boolean, message: string?)
+local FUNCTIONS = {
+	"GetState",
+	-- Money
+	"BankTransfer",
+	-- Jobs
+	"ClockIn",
+	"ClockOut",
+	-- Houses
+	"BuyHouse",
+	"EquipHouse",
+	"GoHome",
+	-- Vehicles
+	"BuyVehicle",
+	"SpawnVehicle",
+	"DespawnVehicle",
+	-- Customization
+	"SaveOutfit",
+}
+
+-- Server -> client pushes
+local EVENTS = {
+	"StateChanged", -- (state table)
+	"Notify", -- (message: string, kind: "info" | "success" | "error")
+}
+
+local IS_SERVER = RunService:IsServer()
+local FOLDER_NAME = "Remotes"
+
+local Net = {}
+
+local folder: Folder
+if IS_SERVER then
+	folder = Instance.new("Folder")
+	folder.Name = FOLDER_NAME
+
+	for _, name in FUNCTIONS do
+		local remote = Instance.new("RemoteFunction")
+		remote.Name = name
+		remote.Parent = folder
+	end
+	for _, name in EVENTS do
+		local remote = Instance.new("RemoteEvent")
+		remote.Name = name
+		remote.Parent = folder
+	end
+
+	folder.Parent = ReplicatedStorage
+else
+	folder = ReplicatedStorage:WaitForChild(FOLDER_NAME) :: Folder
+end
+
+function Net.Function(name: string): RemoteFunction
+	local remote = if IS_SERVER then folder:FindFirstChild(name) else folder:WaitForChild(name, 10)
+	assert(remote and remote:IsA("RemoteFunction"), `Unknown RemoteFunction "{name}" (add it to Net.FUNCTIONS)`)
+	return remote
+end
+
+function Net.Event(name: string): RemoteEvent
+	local remote = if IS_SERVER then folder:FindFirstChild(name) else folder:WaitForChild(name, 10)
+	assert(remote and remote:IsA("RemoteEvent"), `Unknown RemoteEvent "{name}" (add it to Net.EVENTS)`)
+	return remote
+end
+
+--[[
+	Server only. Binds a handler with:
+	  - per-player cooldown (default 0.3s) to stop remote spam
+	  - pcall so one broken handler never errors back into the client
+]]
+function Net.Handle(name: string, handler: (Player, ...any) -> (boolean, string?), cooldown: number?)
+	assert(IS_SERVER, "Net.Handle can only be called on the server")
+
+	local remote = Net.Function(name)
+	local minGap = cooldown or 0.3
+	local lastCall: { [Player]: number } = {}
+
+	remote.OnServerInvoke = function(player: Player, ...)
+		local now = os.clock()
+		local last = lastCall[player]
+		if last and now - last < minGap then
+			return false, "Slow down a little!"
+		end
+		lastCall[player] = now
+
+		local ok, success, message = pcall(handler, player, ...)
+		if not ok then
+			warn(`[Net] {name} handler errored for {player.Name}: {success}`)
+			return false, "Something went wrong. Try again."
+		end
+		return success, message
+	end
+
+	Players.PlayerRemoving:Connect(function(player)
+		lastCall[player] = nil
+	end)
+end
+
+return Net
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX00000017"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX00000016"><Properties><string name="Name">Server</string><ProtectedString name="Source"><![CDATA[--[[
+	Sunset City RP - server entry point.
+	Loads every service, runs Init() on all of them, then Start() on all of them.
+	  Init():  set up state, no cross-service calls that yield
+	  Start(): connect events, start loops; other services are ready by now
+]]
+
+local RunService = game:GetService("RunService")
+
+local Services = script.Services
+
+-- Order matters: DataService first so profiles exist before anything reads them.
+local LOAD_ORDER = {
+	"DataService",
+	"MoneyService",
+	"CustomizationService",
+	"JobService",
+	"HouseService",
+	"VehicleService",
+}
+
+local loaded = {}
+for _, name in LOAD_ORDER do
+	local service = require(Services:WaitForChild(name))
+	loaded[name] = service
+end
+
+for _, name in LOAD_ORDER do
+	local service = loaded[name]
+	if service.Init then
+		service:Init()
+	end
+end
+
+-- In Studio, build a tiny test world if the map has no plots/spawns/job tasks yet.
+if RunService:IsStudio() then
+	require(script.DevWorld).BuildIfEmpty()
+end
+
+for _, name in LOAD_ORDER do
+	local service = loaded[name]
+	if service.Start then
+		task.spawn(service.Start, service)
+	end
+end
+
+print("[Sunset City RP] Server ready")
+]]></ProtectedString></Properties><Item class="ModuleScript" referent="RBX0000000E"><Properties><string name="Name">DevWorld</string><ProtectedString name="Source"><![CDATA[--[[
+	DevWorld.luau  (Studio only)
+	If your map doesn't have plots, vehicle spawns or job tasks yet, this builds
+	a small labelled test area so every system works the moment you press Play.
+	It never runs in a live server, and it skips anything your map already has.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Jobs = require(Shared.Config.Jobs)
+local Format = require(Shared.Format)
+
+local DevWorld = {}
+
+local function part(props: { [string]: any }, parent: Instance): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for key, value in props do
+		(p :: any)[key] = value
+	end
+	p.Parent = parent
+	return p
+end
+
+local function label(target: BasePart, text: string)
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromOffset(160, 36)
+	gui.StudsOffset = Vector3.new(0, 3, 0)
+	gui.MaxDistance = 80
+
+	local text_ = Instance.new("TextLabel")
+	text_.Size = UDim2.fromScale(1, 1)
+	text_.BackgroundTransparency = 1
+	text_.TextColor3 = Color3.new(1, 1, 1)
+	text_.TextStrokeTransparency = 0.4
+	text_.Font = Enum.Font.GothamBold
+	text_.TextScaled = true
+	text_.Text = text
+	text_.Parent = gui
+
+	gui.Parent = target
+end
+
+function DevWorld.BuildIfEmpty()
+	local folder = Instance.new("Folder")
+	folder.Name = "DevWorld"
+	local built = {}
+
+	if not workspace:FindFirstChild("Baseplate") then
+		part({
+			Name = "DevGround",
+			Size = Vector3.new(600, 2, 600),
+			Position = Vector3.new(0, -1, 0),
+			Color = Color3.fromRGB(96, 140, 80),
+			Material = Enum.Material.Grass,
+		}, folder)
+	end
+
+	-- 6 house plots in a row along a "street"
+	if #CollectionService:GetTagged("HousePlot") == 0 then
+		for i = 1, 6 do
+			local plot = part({
+				Name = string.format("Plot%02d", i),
+				Size = Vector3.new(70, 1, 64),
+				Position = Vector3.new(-200 + (i - 1) * 80, 0.5, 120),
+				Color = Color3.fromRGB(110, 160, 90),
+				Material = Enum.Material.Grass,
+			}, folder)
+			CollectionService:AddTag(plot, "HousePlot")
+		end
+		table.insert(built, "6 plots")
+	end
+
+	-- Vehicle spawns along the road
+	if #CollectionService:GetTagged("VehicleSpawn") == 0 then
+		part({
+			Name = "Road",
+			Size = Vector3.new(500, 0.4, 30),
+			Position = Vector3.new(0, 0.2, 60),
+			Color = Color3.fromRGB(45, 45, 50),
+			Material = Enum.Material.Asphalt,
+		}, folder)
+		for i = 1, 4 do
+			local spawnPad = part({
+				Name = `VehicleSpawn{i}`,
+				Size = Vector3.new(10, 0.2, 16),
+				CFrame = CFrame.new(-90 + (i - 1) * 60, 0.5, 60) * CFrame.Angles(0, math.rad(90), 0),
+				Color = Color3.fromRGB(255, 200, 60),
+				Transparency = 0.5,
+				CanCollide = false,
+			}, folder)
+			CollectionService:AddTag(spawnPad, "VehicleSpawn")
+		end
+		table.insert(built, "4 vehicle spawns")
+	end
+
+	-- One task pad per job, near the world spawn
+	if #CollectionService:GetTagged("JobTask") == 0 then
+		local x = -((#Format.Sorted(Jobs) - 1) * 14) / 2
+		for _, entry in Format.Sorted(Jobs) do
+			local pad = part({
+				Name = `{entry.Id}Task`,
+				Size = Vector3.new(4, 4, 4),
+				Position = Vector3.new(x, 2, -30),
+				Color = BrickColor.new(entry.Info.TeamColor).Color,
+				Material = Enum.Material.Neon,
+			}, folder)
+			pad:SetAttribute("JobId", entry.Id)
+			CollectionService:AddTag(pad, "JobTask")
+			label(pad, entry.Info.DisplayName)
+			x += 14
+		end
+		table.insert(built, "job task pads")
+	end
+
+	if #folder:GetChildren() > 0 then
+		folder.Parent = workspace
+		print(`[DevWorld] Built test map pieces: {table.concat(built, ", ")}`)
+	else
+		folder:Destroy()
+	end
+end
+
+return DevWorld
+]]></ProtectedString></Properties></Item><Item class="Folder" referent="RBX00000015"><Properties><string name="Name">Services</string></Properties><Item class="ModuleScript" referent="RBX0000000F"><Properties><string name="Name">CustomizationService</string><ProtectedString name="Source"><![CDATA[--[[
+	CustomizationService.luau
+	Saves the player's outfit (whitelisted options only) and applies it, plus any
+	job uniform, every time their character spawns.
+
+	Other services:  CustomizationService:Apply(player)  -- re-apply now (e.g. after clocking in)
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Customization = require(Shared.Config.Customization)
+local Jobs = require(Shared.Config.Jobs)
+local Net = require(Shared.Net)
+
+local DataService = require(script.Parent.DataService)
+
+local CustomizationService = {}
+
+local function optionOrDefault(outfit, field: string)
+	return Customization.Find(field, outfit[field]) or Customization.Find(field, Customization.Default[field])
+end
+
+function CustomizationService:Apply(player: Player)
+	local data = DataService:Get(player)
+	local session = DataService:GetSession(player)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not data or not session or not humanoid then
+		return
+	end
+	if not character:IsDescendantOf(workspace) then
+		character.AncestryChanged:Wait()
+	end
+
+	local outfit = data.Outfit
+	local description = humanoid:GetAppliedDescription()
+
+	-- Skin
+	local skin = optionOrDefault(outfit, "SkinTone")
+	if skin then
+		description.HeadColor = skin.Color
+		description.TorsoColor = skin.Color
+		description.LeftArmColor = skin.Color
+		description.RightArmColor = skin.Color
+		description.LeftLegColor = skin.Color
+		description.RightLegColor = skin.Color
+	end
+
+	-- Clothing (AssetId 0 = keep the avatar's own item)
+	local shirt = optionOrDefault(outfit, "Shirt")
+	if shirt and shirt.AssetId ~= 0 then
+		description.Shirt = shirt.AssetId
+	end
+	local pants = optionOrDefault(outfit, "Pants")
+	if pants and pants.AssetId ~= 0 then
+		description.Pants = pants.AssetId
+	end
+	local hair = optionOrDefault(outfit, "Hair")
+	if hair and hair.AssetId ~= 0 then
+		description.HairAccessory = tostring(hair.AssetId)
+	end
+
+	-- Body scale (R15 only, ignored on R6)
+	local scale = optionOrDefault(outfit, "BodyScale")
+	if scale then
+		description.HeightScale = scale.Height
+		description.WidthScale = scale.Width
+		description.DepthScale = scale.Width
+	end
+
+	-- Job uniform overrides personal clothing while clocked in
+	local job = session.Job and Jobs[session.Job]
+	if job and job.Uniform then
+		if job.Uniform.Shirt ~= 0 then
+			description.Shirt = job.Uniform.Shirt
+		end
+		if job.Uniform.Pants ~= 0 then
+			description.Pants = job.Uniform.Pants
+		end
+	end
+
+	local ok, err = pcall(function()
+		humanoid:ApplyDescription(description)
+	end)
+	if not ok then
+		warn(`[CustomizationService] ApplyDescription failed for {player.Name}: {err}`)
+	end
+end
+
+local function onCharacterAdded(player: Player, _character: Model)
+	task.defer(CustomizationService.Apply, CustomizationService, player)
+end
+
+local function hookPlayer(player: Player)
+	player.CharacterAdded:Connect(function(character)
+		onCharacterAdded(player, character)
+	end)
+	if player.Character then
+		onCharacterAdded(player, player.Character)
+	end
+end
+
+function CustomizationService:Init()
+	Net.Handle("SaveOutfit", function(player, outfit)
+		local data = DataService:Get(player)
+		if not data then
+			return false, "Still loading..."
+		end
+		if type(outfit) ~= "table" then
+			return false, "Invalid outfit."
+		end
+
+		-- Copy only known fields, and only whitelisted ids.
+		local clean = {}
+		for field in Customization.Fields do
+			local id = outfit[field]
+			if type(id) ~= "string" or not Customization.Find(field, id) then
+				return false, `Invalid choice for {field}.`
+			end
+			clean[field] = id
+		end
+
+		data.Outfit = clean
+		DataService:Push(player)
+		task.spawn(CustomizationService.Apply, CustomizationService, player)
+		return true, "Outfit saved!"
+	end, 1)
+end
+
+function CustomizationService:Start()
+	-- Wait for the profile so the first spawn already wears the saved outfit.
+	DataService.ProfileLoaded.Event:Connect(hookPlayer)
+	for _, player in Players:GetPlayers() do
+		if DataService:Get(player) then
+			hookPlayer(player)
+		end
+	end
+end
+
+return CustomizationService
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000010"><Properties><string name="Name">DataService</string><ProtectedString name="Source"><![CDATA[--[[
+	DataService.luau
+	Loads, caches and saves player profiles, and pushes state to clients.
+
+	Saved profile (DataStore):  Cash, Bank, OwnedHouses, EquippedHouse,
+	                            OwnedVehicles, Outfit, Stats
+	Session state (not saved):  Job, PlotName, ActiveVehicle
+
+	Other services:
+	  DataService:Get(player)        -> profile or nil (nil = not loaded yet)
+	  DataService:GetSession(player) -> session table or nil
+	  DataService:Push(player)       -> send fresh state to that client
+	  DataService.ProfileLoaded      -> BindableEvent fired with (player, profile)
+
+	NOTE: For a live game with lots of players, consider swapping the storage
+	layer for ProfileStore (session locking). The public API above can stay the same.
+]]
+
+local DataStoreService = game:GetService("DataStoreService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Economy = require(Shared.Config.Economy)
+local Customization = require(Shared.Config.Customization)
+local Net = require(Shared.Net)
+
+local STORE_NAME = "SunsetCityRP_PlayerData_v1"
+local MAX_RETRIES = 3
+local SCHEMA_VERSION = 1
+
+local DataService = {}
+DataService.ProfileLoaded = Instance.new("BindableEvent")
+
+local store: DataStore? = nil
+local profiles: { [Player]: { [string]: any } } = {}
+local sessions: { [Player]: { [string]: any } } = {}
+local canSave: { [Player]: boolean } = {}
+
+local function deepCopy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local copy = {}
+	for k, v in value do
+		copy[k] = deepCopy(v)
+	end
+	return copy
+end
+
+local function makeTemplate()
+	return {
+		Version = SCHEMA_VERSION,
+		Cash = Economy.StartingCash,
+		Bank = Economy.StartingBank,
+		OwnedHouses = { StarterBungalow = true },
+		EquippedHouse = "StarterBungalow",
+		OwnedVehicles = { [Economy.StarterVehicle] = true },
+		Outfit = deepCopy(Customization.Default),
+		Stats = {
+			TasksCompleted = 0,
+			MinutesWorked = 0,
+			TotalEarned = 0,
+		},
+	}
+end
+
+-- Fill in any keys added to the template since this profile was saved.
+local function reconcile(data: { [string]: any }, template: { [string]: any })
+	for key, value in template do
+		if data[key] == nil then
+			data[key] = deepCopy(value)
+		elseif type(value) == "table" and type(data[key]) == "table" then
+			reconcile(data[key], value)
+		end
+	end
+end
+
+local function keyFor(player: Player): string
+	return "player_" .. player.UserId
+end
+
+local function withRetries<T>(label: string, fn: () -> T): (boolean, T?)
+	for attempt = 1, MAX_RETRIES do
+		local ok, result = pcall(fn)
+		if ok then
+			return true, result
+		end
+		warn(`[DataService] {label} failed (attempt {attempt}/{MAX_RETRIES}): {result}`)
+		if attempt < MAX_RETRIES then
+			task.wait(attempt * 2)
+		end
+	end
+	return false, nil
+end
+
+local function loadProfile(player: Player)
+	local data
+	local saveAllowed = false
+
+	if store then
+		local ok, stored = withRetries(`Load {player.Name}`, function()
+			return (store :: DataStore):GetAsync(keyFor(player))
+		end)
+		if ok then
+			data = stored or makeTemplate()
+			saveAllowed = true
+		else
+			-- Never save over real data we failed to read.
+			data = makeTemplate()
+			Net.Event("Notify"):FireClient(
+				player,
+				"Couldn't load your save. Progress this session won't be saved.",
+				"error"
+			)
+		end
+	else
+		data = makeTemplate()
+	end
+
+	if not player.Parent then
+		return -- left while loading
+	end
+
+	reconcile(data, makeTemplate())
+	profiles[player] = data
+	sessions[player] = { Job = nil, PlotName = nil, ActiveVehicle = nil }
+	canSave[player] = saveAllowed
+
+	DataService.ProfileLoaded:Fire(player, data)
+	DataService:Push(player)
+end
+
+function DataService:Save(player: Player)
+	local data = profiles[player]
+	if not data or not canSave[player] or not store then
+		return
+	end
+	local snapshot = deepCopy(data)
+	withRetries(`Save {player.Name}`, function()
+		return (store :: DataStore):UpdateAsync(keyFor(player), function()
+			return snapshot
+		end)
+	end)
+end
+
+function DataService:Get(player: Player): { [string]: any }?
+	return profiles[player]
+end
+
+function DataService:GetSession(player: Player): { [string]: any }?
+	return sessions[player]
+end
+
+-- Yields until the profile is loaded (or the player leaves -> nil).
+function DataService:WaitFor(player: Player): { [string]: any }?
+	while player.Parent and not profiles[player] do
+		task.wait(0.1)
+	end
+	return profiles[player]
+end
+
+-- Everything the client UI needs, in one table.
+function DataService:BuildState(player: Player)
+	local data = profiles[player]
+	local session = sessions[player]
+	if not data or not session then
+		return nil
+	end
+	return {
+		Cash = data.Cash,
+		Bank = data.Bank,
+		OwnedHouses = data.OwnedHouses,
+		EquippedHouse = data.EquippedHouse,
+		OwnedVehicles = data.OwnedVehicles,
+		Outfit = data.Outfit,
+		Stats = data.Stats,
+		Job = session.Job,
+		PlotName = session.PlotName,
+		ActiveVehicle = session.ActiveVehicle,
+	}
+end
+
+function DataService:Push(player: Player)
+	local state = self:BuildState(player)
+	if state then
+		Net.Event("StateChanged"):FireClient(player, state)
+	end
+end
+
+function DataService:Notify(player: Player, message: string, kind: string?)
+	Net.Event("Notify"):FireClient(player, message, kind or "info")
+end
+
+function DataService:Init()
+	local ok, result = pcall(function()
+		return DataStoreService:GetDataStore(STORE_NAME)
+	end)
+	if ok then
+		store = result
+		-- In Studio, API access is often off: probe once instead of retrying on every join.
+		if RunService:IsStudio() then
+			local probeOk = pcall(function()
+				return result:GetAsync("__studio_probe")
+			end)
+			if not probeOk then
+				store = nil
+				warn("[DataService] Studio has no DataStore access; running without saving.")
+				warn("[DataService] Enable Game Settings > Security > 'Enable Studio Access to API Services' to test saving.")
+			end
+		end
+	else
+		warn("[DataService] DataStores unavailable; running without saving.", result)
+		if RunService:IsStudio() then
+			warn("[DataService] Enable Game Settings > Security > 'Enable Studio Access to API Services' to test saving.")
+		end
+	end
+
+	Net.Handle("GetState", function(player)
+		local profile = DataService:WaitFor(player)
+		if not profile then
+			return false, nil
+		end
+		return true, DataService:BuildState(player)
+	end, 0)
+end
+
+function DataService:Start()
+	Players.PlayerAdded:Connect(loadProfile)
+	for _, player in Players:GetPlayers() do
+		task.spawn(loadProfile, player)
+	end
+
+	Players.PlayerRemoving:Connect(function(player)
+		self:Save(player)
+		profiles[player] = nil
+		sessions[player] = nil
+		canSave[player] = nil
+	end)
+
+	-- Autosave
+	task.spawn(function()
+		while true do
+			task.wait(Economy.AutosaveInterval)
+			for player in profiles do
+				task.spawn(self.Save, self, player)
+			end
+		end
+	end)
+
+	-- Save everyone on shutdown (server gets ~30s).
+	game:BindToClose(function()
+		if RunService:IsStudio() and not store then
+			return
+		end
+		local pending = 0
+		for player in profiles do
+			pending += 1
+			task.spawn(function()
+				self:Save(player)
+				pending -= 1
+			end)
+		end
+		local deadline = os.clock() + 25
+		while pending > 0 and os.clock() < deadline do
+			task.wait(0.1)
+		end
+	end)
+end
+
+return DataService
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000011"><Properties><string name="Name">HouseService</string><ProtectedString name="Source"><![CDATA[--[[
+	HouseService.luau
+	Plots and houses.
+
+	Map setup: put flat BaseParts tagged "HousePlot" in the Workspace (the top
+	surface is the build area, front = the part's -Z / LookVector side).
+	Every player is given a free plot when they join and their equipped house
+	is built on it. Plots are released when they leave.
+
+	House models live in ServerStorage.HouseModels (see Config/Houses).
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Houses = require(Shared.Config.Houses)
+local Format = require(Shared.Format)
+local Net = require(Shared.Net)
+
+local DataService = require(script.Parent.DataService)
+local MoneyService = require(script.Parent.MoneyService)
+
+local PLOT_TAG = "HousePlot"
+
+local HouseService = {}
+
+local plotOwner: { [BasePart]: Player } = {}
+local playerPlot: { [Player]: BasePart } = {}
+local houseModels: { [Player]: Model } = {}
+local housesFolder: Folder
+
+local function getPlots(): { BasePart }
+	local plots = {}
+	for _, instance in CollectionService:GetTagged(PLOT_TAG) do
+		if instance:IsA("BasePart") then
+			table.insert(plots, instance)
+		end
+	end
+	table.sort(plots, function(a, b)
+		return a.Name < b.Name
+	end)
+	return plots
+end
+
+local function plotTop(plot: BasePart): CFrame
+	return plot.CFrame * CFrame.new(0, plot.Size.Y / 2, 0)
+end
+
+-- A simple box house so the game is testable before real builds exist.
+local function buildPlaceholder(info: Houses.HouseInfo): Model
+	local model = Instance.new("Model")
+
+	local root = Instance.new("Part")
+	root.Name = "Root"
+	root.Size = Vector3.new(1, 1, 1)
+	root.Transparency = 1
+	root.CanCollide = false
+	root.Anchored = true
+	root.CFrame = CFrame.new()
+	root.Parent = model
+	model.PrimaryPart = root
+
+	local size = info.Footprint
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Size = size
+	body.Color = info.Color
+	body.Material = Enum.Material.SmoothPlastic
+	body.Anchored = true
+	body.CFrame = CFrame.new(0, size.Y / 2, 0)
+	body.Parent = model
+
+	local roof = Instance.new("WedgePart")
+	roof.Name = "Roof"
+	roof.Size = Vector3.new(size.X + 2, size.Y * 0.4, size.Z / 2 + 1)
+	roof.Color = Color3.fromRGB(120, 72, 56)
+	roof.Anchored = true
+	roof.CFrame = CFrame.new(0, size.Y + roof.Size.Y / 2, -roof.Size.Z / 2)
+	roof.Parent = model
+
+	local roofBack = roof:Clone()
+	roofBack.CFrame = CFrame.new(0, size.Y + roof.Size.Y / 2, roof.Size.Z / 2) * CFrame.Angles(0, math.pi, 0)
+	roofBack.Parent = model
+
+	local door = Instance.new("Part")
+	door.Name = "Door"
+	door.Size = Vector3.new(5, 8, 0.4)
+	door.Color = Color3.fromRGB(90, 60, 40)
+	door.Anchored = true
+	door.CanCollide = false
+	door.CFrame = CFrame.new(0, 4, -size.Z / 2 - 0.2)
+	door.Parent = model
+
+	return model
+end
+
+local function setSign(plot: BasePart, text: string?)
+	local sign = plot:FindFirstChild("OwnerSign") :: BillboardGui?
+	if not text then
+		if sign then
+			sign:Destroy()
+		end
+		return
+	end
+	if not sign then
+		local gui = Instance.new("BillboardGui")
+		gui.Name = "OwnerSign"
+		gui.Size = UDim2.fromOffset(220, 40)
+		gui.StudsOffsetWorldSpace = Vector3.new(0, 4, plot.Size.Z / 2)
+		gui.MaxDistance = 120
+		gui.AlwaysOnTop = false
+
+		local label = Instance.new("TextLabel")
+		label.Name = "Label"
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundTransparency = 0.3
+		label.BackgroundColor3 = Color3.fromRGB(30, 22, 40)
+		label.TextColor3 = Color3.fromRGB(255, 214, 160)
+		label.Font = Enum.Font.GothamBold
+		label.TextScaled = true
+		label.Parent = gui
+
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 8)
+		corner.Parent = label
+
+		gui.Parent = plot
+		sign = gui
+	end
+	((sign :: BillboardGui):FindFirstChild("Label") :: TextLabel).Text = text
+end
+
+function HouseService:BuildHouse(player: Player)
+	local data = DataService:Get(player)
+	local plot = playerPlot[player]
+	if not data or not plot then
+		return
+	end
+
+	local existing = houseModels[player]
+	if existing then
+		existing:Destroy()
+		houseModels[player] = nil
+	end
+
+	local houseId = data.EquippedHouse
+	local info = houseId and Houses[houseId]
+	if not info then
+		return
+	end
+
+	local template = ServerStorage:FindFirstChild("HouseModels")
+		and ServerStorage.HouseModels:FindFirstChild(info.ModelName)
+	local model: Model
+	if template and template:IsA("Model") then
+		model = template:Clone()
+	else
+		model = buildPlaceholder(info)
+	end
+
+	model.Name = `House_{player.UserId}`
+	model:SetAttribute("OwnerUserId", player.UserId)
+	model:SetAttribute("HouseId", houseId)
+	model:PivotTo(plotTop(plot))
+	model.Parent = housesFolder
+	houseModels[player] = model
+end
+
+local function claimPlot(player: Player)
+	if playerPlot[player] then
+		return
+	end
+	for _, plot in getPlots() do
+		if not plotOwner[plot] then
+			plotOwner[plot] = player
+			playerPlot[player] = plot
+			plot:SetAttribute("OwnerUserId", player.UserId)
+			setSign(plot, `{player.DisplayName}'s Home`)
+
+			local session = DataService:GetSession(player)
+			if session then
+				session.PlotName = plot.Name
+			end
+			HouseService:BuildHouse(player)
+			DataService:Push(player)
+			return
+		end
+	end
+	DataService:Notify(player, "All plots are taken on this server. You can still buy houses!", "error")
+end
+
+local function releasePlot(player: Player)
+	local model = houseModels[player]
+	if model then
+		model:Destroy()
+		houseModels[player] = nil
+	end
+	local plot = playerPlot[player]
+	if plot then
+		plotOwner[plot] = nil
+		plot:SetAttribute("OwnerUserId", nil)
+		setSign(plot, nil)
+		playerPlot[player] = nil
+	end
+end
+
+function HouseService:Init()
+	housesFolder = Instance.new("Folder")
+	housesFolder.Name = "PlayerHouses"
+	housesFolder.Parent = workspace
+
+	Net.Handle("BuyHouse", function(player, houseId)
+		local data = DataService:Get(player)
+		if not data then
+			return false, "Still loading..."
+		end
+		local info = type(houseId) == "string" and Houses[houseId]
+		if not info then
+			return false, "That house doesn't exist."
+		end
+		if data.OwnedHouses[houseId] then
+			return false, "You already own this house."
+		end
+		if not MoneyService:TrySpend(player, info.Price, "House") then
+			return false, `You need {Format.Money(info.Price)}.`
+		end
+
+		data.OwnedHouses[houseId] = true
+		data.EquippedHouse = houseId
+		HouseService:BuildHouse(player)
+		DataService:Push(player)
+		return true, `Welcome to your new {info.DisplayName}!`
+	end, 1)
+
+	Net.Handle("EquipHouse", function(player, houseId)
+		local data = DataService:Get(player)
+		if not data then
+			return false, "Still loading..."
+		end
+		if type(houseId) ~= "string" or not Houses[houseId] or not data.OwnedHouses[houseId] then
+			return false, "You don't own that house."
+		end
+		if data.EquippedHouse == houseId then
+			return false, "That's already your house."
+		end
+		data.EquippedHouse = houseId
+		HouseService:BuildHouse(player)
+		DataService:Push(player)
+		return true, `Moved into your {Houses[houseId].DisplayName}.`
+	end, 2)
+
+	Net.Handle("GoHome", function(player)
+		local plot = playerPlot[player]
+		local character = player.Character
+		if not plot then
+			return false, "You don't have a plot right now."
+		end
+		if not character then
+			return false, "Respawn first."
+		end
+		-- Stand at the front edge of the plot, facing the house.
+		local front = plotTop(plot) * CFrame.new(0, 3, -plot.Size.Z / 2 + 4) * CFrame.Angles(0, math.pi, 0)
+		character:PivotTo(front)
+		return true, "Home sweet home."
+	end, 3)
+end
+
+function HouseService:Start()
+	DataService.ProfileLoaded.Event:Connect(claimPlot)
+	for _, player in Players:GetPlayers() do
+		if DataService:Get(player) then
+			claimPlot(player)
+		end
+	end
+	Players.PlayerRemoving:Connect(releasePlot)
+end
+
+return HouseService
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000012"><Properties><string name="Name">JobService</string><ProtectedString name="Source"><![CDATA[--[[
+	JobService.luau
+	Clock in / out, per-minute wages, and job tasks.
+
+	Map setup: any BasePart tagged "JobTask" with the string attribute
+	JobId = "<key from Config/Jobs>" becomes a task. The server gives it a
+	ProximityPrompt; only players clocked into that job get paid when they use
+	it (the client also hides prompts for other jobs).
+
+	Each job gets a Team so the player list shows who's on duty.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Teams = game:GetService("Teams")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Jobs = require(Shared.Config.Jobs)
+local Net = require(Shared.Net)
+
+local DataService = require(script.Parent.DataService)
+local MoneyService = require(script.Parent.MoneyService)
+local CustomizationService = require(script.Parent.CustomizationService)
+
+local TASK_TAG = "JobTask"
+local WAGE_TICK = 5 -- seconds between wage checks
+local CIVILIAN_TEAM = "Citizens"
+
+local JobService = {}
+
+local teams: { [string]: Team } = {}
+local secondsOnShift: { [Player]: number } = {}
+-- lastTaskUse[player][taskPart] = os.clock()
+local lastTaskUse: { [Player]: { [Instance]: number } } = {}
+
+local function getOrCreateTeam(name: string, color: BrickColor, autoAssign: boolean): Team
+	local team = Teams:FindFirstChild(name) :: Team?
+	if not team then
+		local newTeam = Instance.new("Team")
+		newTeam.Name = name
+		newTeam.TeamColor = color
+		newTeam.AutoAssignable = autoAssign
+		newTeam.Parent = Teams
+		team = newTeam
+	end
+	return team :: Team
+end
+
+local function setJob(player: Player, jobId: string?)
+	local session = DataService:GetSession(player)
+	if not session then
+		return
+	end
+	session.Job = jobId
+	secondsOnShift[player] = if jobId then 0 else nil
+	player.Neutral = false
+	player.Team = if jobId then teams[jobId] else teams[CIVILIAN_TEAM]
+	player:SetAttribute("Job", jobId)
+	DataService:Push(player)
+	task.spawn(CustomizationService.Apply, CustomizationService, player)
+end
+
+function JobService:GetJob(player: Player): string?
+	local session = DataService:GetSession(player)
+	return session and session.Job
+end
+
+local function onTaskTriggered(taskPart: BasePart, player: Player)
+	local jobId = taskPart:GetAttribute("JobId")
+	local job = type(jobId) == "string" and Jobs[jobId]
+	if not job then
+		return
+	end
+	if JobService:GetJob(player) ~= jobId then
+		DataService:Notify(player, `Clock in as {job.DisplayName} to do this.`, "error")
+		return
+	end
+
+	local uses = lastTaskUse[player]
+	if not uses then
+		uses = {}
+		lastTaskUse[player] = uses
+	end
+	local now = os.clock()
+	local last = uses[taskPart]
+	if last and now - last < job.TaskCooldown then
+		local remaining = math.ceil(job.TaskCooldown - (now - last))
+		DataService:Notify(player, `This one's done. Try another, or wait {remaining}s.`, "info")
+		return
+	end
+	uses[taskPart] = now
+
+	local data = DataService:Get(player)
+	if data then
+		data.Stats.TasksCompleted += 1
+	end
+	MoneyService:Add(player, job.TaskPay, job.TaskVerb)
+end
+
+local function setupTask(instance: Instance)
+	if not instance:IsA("BasePart") then
+		warn(`[JobService] "{instance:GetFullName()}" is tagged {TASK_TAG} but isn't a BasePart`)
+		return
+	end
+	local jobId = instance:GetAttribute("JobId")
+	local job = type(jobId) == "string" and Jobs[jobId]
+	if not job then
+		warn(`[JobService] "{instance:GetFullName()}" has unknown JobId "{tostring(jobId)}"`)
+		return
+	end
+
+	local prompt = instance:FindFirstChild("JobPrompt") :: ProximityPrompt?
+	if not prompt then
+		local newPrompt = Instance.new("ProximityPrompt")
+		newPrompt.Name = "JobPrompt"
+		newPrompt.ActionText = job.TaskVerb
+		newPrompt.ObjectText = job.DisplayName
+		newPrompt.HoldDuration = 1.5
+		newPrompt.MaxActivationDistance = 10
+		newPrompt.RequiresLineOfSight = false
+		newPrompt.Parent = instance
+		prompt = newPrompt
+	end
+	(prompt :: ProximityPrompt).Triggered:Connect(function(player)
+		onTaskTriggered(instance, player)
+	end)
+end
+
+function JobService:Init()
+	teams[CIVILIAN_TEAM] = getOrCreateTeam(CIVILIAN_TEAM, BrickColor.new("Medium stone grey"), true)
+	for jobId, job in Jobs do
+		teams[jobId] = getOrCreateTeam(job.DisplayName, BrickColor.new(job.TeamColor), false)
+	end
+
+	Net.Handle("ClockIn", function(player, jobId)
+		if type(jobId) ~= "string" or not Jobs[jobId] then
+			return false, "That job doesn't exist."
+		end
+		if not DataService:GetSession(player) then
+			return false, "Still loading..."
+		end
+		if JobService:GetJob(player) == jobId then
+			return false, "You're already on shift."
+		end
+		setJob(player, jobId)
+		return true, `Clocked in as {Jobs[jobId].DisplayName}. Look for task prompts!`
+	end, 1)
+
+	Net.Handle("ClockOut", function(player)
+		if not JobService:GetJob(player) then
+			return false, "You're not clocked in."
+		end
+		setJob(player, nil)
+		return true, "Clocked out. Nice work!"
+	end, 1)
+end
+
+function JobService:Start()
+	for _, instance in CollectionService:GetTagged(TASK_TAG) do
+		setupTask(instance)
+	end
+	CollectionService:GetInstanceAddedSignal(TASK_TAG):Connect(setupTask)
+
+	local function joinCitizens(player: Player)
+		player.Neutral = false
+		player.Team = teams[CIVILIAN_TEAM]
+	end
+	Players.PlayerAdded:Connect(joinCitizens)
+	for _, player in Players:GetPlayers() do
+		if not JobService:GetJob(player) then
+			joinCitizens(player)
+		end
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		secondsOnShift[player] = nil
+		lastTaskUse[player] = nil
+	end)
+
+	-- Wage loop: pays WagePerMinute for every full minute on shift.
+	task.spawn(function()
+		while true do
+			task.wait(WAGE_TICK)
+			for player, seconds in secondsOnShift do
+				local jobId = JobService:GetJob(player)
+				local job = jobId and Jobs[jobId]
+				if not job then
+					secondsOnShift[player] = nil
+					continue
+				end
+				seconds += WAGE_TICK
+				if seconds >= 60 then
+					seconds -= 60
+					local data = DataService:Get(player)
+					if data then
+						data.Stats.MinutesWorked += 1
+					end
+					MoneyService:Add(player, job.WagePerMinute, `{job.DisplayName} paycheck`)
+				end
+				secondsOnShift[player] = seconds
+			end
+		end
+	end)
+end
+
+return JobService
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000013"><Properties><string name="Name">MoneyService</string><ProtectedString name="Source"><![CDATA[--[[
+	MoneyService.luau
+	The ONLY place that changes Cash/Bank. Other services call:
+	  MoneyService:Add(player, amount, reason)      -> pays the player (cash)
+	  MoneyService:TrySpend(player, amount, reason) -> true if they could afford it
+	  MoneyService:GetCash(player) / :GetBank(player)
+
+	Also handles the bank (deposit / withdraw) and the leaderboard.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Economy = require(Shared.Config.Economy)
+local Format = require(Shared.Format)
+local Net = require(Shared.Net)
+
+local DataService = require(script.Parent.DataService)
+
+local MoneyService = {}
+
+-- Rejects NaN, infinity, negatives, fractions and non-numbers (classic exploit inputs).
+function MoneyService.IsValidAmount(amount: any): boolean
+	return type(amount) == "number"
+		and amount == amount
+		and amount > 0
+		and amount <= Economy.MaxBalance
+		and math.floor(amount) == amount
+end
+
+local function updateLeaderstats(player: Player)
+	local data = DataService:Get(player)
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local cash = leaderstats and leaderstats:FindFirstChild("Cash")
+	if data and cash then
+		(cash :: IntValue).Value = data.Cash
+	end
+end
+
+local function changed(player: Player)
+	updateLeaderstats(player)
+	DataService:Push(player)
+end
+
+function MoneyService:GetCash(player: Player): number
+	local data = DataService:Get(player)
+	return if data then data.Cash else 0
+end
+
+function MoneyService:GetBank(player: Player): number
+	local data = DataService:Get(player)
+	return if data then data.Bank else 0
+end
+
+function MoneyService:Add(player: Player, amount: number, reason: string?): boolean
+	local data = DataService:Get(player)
+	if not data or not MoneyService.IsValidAmount(amount) then
+		return false
+	end
+	data.Cash = math.min(data.Cash + amount, Economy.MaxBalance)
+	data.Stats.TotalEarned += amount
+	changed(player)
+	if reason then
+		DataService:Notify(player, `+{Format.Money(amount)}  {reason}`, "success")
+	end
+	return true
+end
+
+-- Spends cash first, then bank, like a debit card.
+function MoneyService:TrySpend(player: Player, amount: number, _reason: string?): boolean
+	local data = DataService:Get(player)
+	if not data then
+		return false
+	end
+	if amount == 0 then
+		return true
+	end
+	if not MoneyService.IsValidAmount(amount) then
+		return false
+	end
+	if data.Cash + data.Bank < amount then
+		return false
+	end
+
+	local fromCash = math.min(data.Cash, amount)
+	data.Cash -= fromCash
+	data.Bank -= (amount - fromCash)
+	changed(player)
+	return true
+end
+
+local function onProfileLoaded(player: Player)
+	local leaderstats = Instance.new("Folder")
+	leaderstats.Name = "leaderstats"
+
+	local cash = Instance.new("IntValue")
+	cash.Name = "Cash"
+	cash.Parent = leaderstats
+
+	leaderstats.Parent = player
+	updateLeaderstats(player)
+end
+
+function MoneyService:Init()
+	Net.Handle("BankTransfer", function(player, direction, amount)
+		local data = DataService:Get(player)
+		if not data then
+			return false, "Still loading..."
+		end
+		if direction ~= "Deposit" and direction ~= "Withdraw" then
+			return false, "Invalid request."
+		end
+		if not MoneyService.IsValidAmount(amount) then
+			return false, "Enter a whole number above 0."
+		end
+
+		if direction == "Deposit" then
+			if data.Cash < amount then
+				return false, "You don't have that much cash."
+			end
+			data.Cash -= amount
+			data.Bank = math.min(data.Bank + amount, Economy.MaxBalance)
+		else
+			if data.Bank < amount then
+				return false, "Not enough money in the bank."
+			end
+			data.Bank -= amount
+			data.Cash = math.min(data.Cash + amount, Economy.MaxBalance)
+		end
+
+		changed(player)
+		return true, `{direction == "Deposit" and "Deposited" or "Withdrew"} {Format.Money(amount)}`
+	end)
+end
+
+function MoneyService:Start()
+	DataService.ProfileLoaded.Event:Connect(onProfileLoaded)
+	for _, player in Players:GetPlayers() do
+		if DataService:Get(player) and not player:FindFirstChild("leaderstats") then
+			onProfileLoaded(player)
+		end
+	end
+end
+
+return MoneyService
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000014"><Properties><string name="Name">VehicleService</string><ProtectedString name="Source"><![CDATA[--[[
+	VehicleService.luau
+	Dealership purchases and spawning owned vehicles.
+
+	Map setup: BaseParts tagged "VehicleSpawn" mark where cars appear (the
+	car faces the part's LookVector). Players spawn at the nearest one.
+	Vehicle models live in ServerStorage.VehicleModels (see Config/Vehicles).
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Vehicles = require(Shared.Config.Vehicles)
+local Format = require(Shared.Format)
+local Net = require(Shared.Net)
+
+local DataService = require(script.Parent.DataService)
+local MoneyService = require(script.Parent.MoneyService)
+
+local SPAWN_TAG = "VehicleSpawn"
+local SPAWN_COOLDOWN = 5
+
+local VehicleService = {}
+
+local activeVehicles: { [Player]: Model } = {}
+local lastSpawn: { [Player]: number } = {}
+local vehiclesFolder: Folder
+
+-- Placeholder so you can test before adding real models. It's a parked car you
+-- can sit in; drop a real chassis into ServerStorage.VehicleModels to drive.
+local function buildPlaceholder(info: Vehicles.VehicleInfo): Model
+	local model = Instance.new("Model")
+
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Size = Vector3.new(7, 3, 14)
+	body.Color = info.Color
+	body.Material = Enum.Material.SmoothPlastic
+	body.Anchored = true
+	body.CFrame = CFrame.new(0, 2.5, 0)
+	body.Parent = model
+	model.PrimaryPart = body
+
+	local cabin = Instance.new("Part")
+	cabin.Name = "Cabin"
+	cabin.Size = Vector3.new(6, 2.5, 7)
+	cabin.Color = Color3.fromRGB(40, 50, 60)
+	cabin.Transparency = 0.3
+	cabin.Anchored = true
+	cabin.CFrame = CFrame.new(0, 5.25, 1)
+	cabin.Parent = model
+
+	for _, offset in { Vector3.new(-3.6, 1, -4.5), Vector3.new(3.6, 1, -4.5), Vector3.new(-3.6, 1, 4.5), Vector3.new(3.6, 1, 4.5) } do
+		local wheel = Instance.new("Part")
+		wheel.Name = "Wheel"
+		wheel.Shape = Enum.PartType.Cylinder
+		wheel.Size = Vector3.new(1.2, 2.6, 2.6)
+		wheel.Color = Color3.fromRGB(25, 25, 25)
+		wheel.Anchored = true
+		wheel.CFrame = CFrame.new(offset)
+		wheel.Parent = model
+	end
+
+	local seat = Instance.new("VehicleSeat")
+	seat.Name = "DriveSeat"
+	seat.Size = Vector3.new(2, 1, 2)
+	seat.Transparency = 1
+	seat.Anchored = true
+	seat.CFrame = CFrame.new(-1.3, 4.5, 1.5)
+	seat.Parent = model
+
+	return model
+end
+
+local function nearestSpawn(position: Vector3): BasePart?
+	local best, bestDist = nil, math.huge
+	for _, instance in CollectionService:GetTagged(SPAWN_TAG) do
+		if instance:IsA("BasePart") then
+			local dist = (instance.Position - position).Magnitude
+			if dist < bestDist then
+				best, bestDist = instance, dist
+			end
+		end
+	end
+	return best
+end
+
+function VehicleService:Despawn(player: Player)
+	local model = activeVehicles[player]
+	if model then
+		model:Destroy()
+		activeVehicles[player] = nil
+	end
+	local session = DataService:GetSession(player)
+	if session then
+		session.ActiveVehicle = nil
+	end
+end
+
+local function hookSeat(player: Player, model: Model)
+	local seat = model:FindFirstChildWhichIsA("VehicleSeat", true)
+	if not seat then
+		warn(`[VehicleService] {model.Name} has no VehicleSeat`)
+		return
+	end
+	-- Hand physics to the driver for smooth, lag-free driving.
+	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+		if seat.Anchored then
+			return
+		end
+		local occupant = seat.Occupant
+		local driver = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
+		pcall(function()
+			if driver then
+				seat:SetNetworkOwner(driver)
+			else
+				seat:SetNetworkOwnershipAuto()
+			end
+		end)
+	end)
+end
+
+function VehicleService:Spawn(player: Player, vehicleId: string): (boolean, string?)
+	local info = Vehicles[vehicleId]
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false, "Respawn first."
+	end
+	local spawnPart = nearestSpawn(root.Position)
+	if not spawnPart then
+		return false, "No vehicle spawns on this map yet."
+	end
+
+	self:Despawn(player)
+
+	local template = ServerStorage:FindFirstChild("VehicleModels")
+		and ServerStorage.VehicleModels:FindFirstChild(info.ModelName)
+	local model: Model
+	if template and template:IsA("Model") then
+		model = template:Clone()
+	else
+		model = buildPlaceholder(info)
+	end
+
+	model.Name = `{vehicleId}_{player.UserId}`
+	model:SetAttribute("OwnerUserId", player.UserId)
+	model:SetAttribute("VehicleId", vehicleId)
+	model:PivotTo(spawnPart.CFrame * CFrame.new(0, spawnPart.Size.Y / 2 + 1, 0))
+	model.Parent = vehiclesFolder
+	hookSeat(player, model)
+
+	activeVehicles[player] = model
+	local session = DataService:GetSession(player)
+	if session then
+		session.ActiveVehicle = vehicleId
+	end
+	return true, `Your {info.DisplayName} is ready!`
+end
+
+function VehicleService:Init()
+	vehiclesFolder = Instance.new("Folder")
+	vehiclesFolder.Name = "PlayerVehicles"
+	vehiclesFolder.Parent = workspace
+
+	Net.Handle("BuyVehicle", function(player, vehicleId)
+		local data = DataService:Get(player)
+		if not data then
+			return false, "Still loading..."
+		end
+		local info = type(vehicleId) == "string" and Vehicles[vehicleId]
+		if not info then
+			return false, "That vehicle doesn't exist."
+		end
+		if data.OwnedVehicles[vehicleId] then
+			return false, "You already own this."
+		end
+		if not MoneyService:TrySpend(player, info.Price, "Vehicle") then
+			return false, `You need {Format.Money(info.Price)}.`
+		end
+		data.OwnedVehicles[vehicleId] = true
+		DataService:Push(player)
+		return true, `You bought a {info.DisplayName}! Spawn it from the Vehicles menu.`
+	end, 1)
+
+	Net.Handle("SpawnVehicle", function(player, vehicleId)
+		local data = DataService:Get(player)
+		if not data then
+			return false, "Still loading..."
+		end
+		if type(vehicleId) ~= "string" or not Vehicles[vehicleId] or not data.OwnedVehicles[vehicleId] then
+			return false, "You don't own that vehicle."
+		end
+		local now = os.clock()
+		if lastSpawn[player] and now - lastSpawn[player] < SPAWN_COOLDOWN then
+			return false, "Wait a moment before spawning again."
+		end
+		lastSpawn[player] = now
+
+		local ok, message = VehicleService:Spawn(player, vehicleId)
+		DataService:Push(player)
+		return ok, message
+	end, 1)
+
+	Net.Handle("DespawnVehicle", function(player)
+		if not activeVehicles[player] then
+			return false, "You don't have a vehicle out."
+		end
+		VehicleService:Despawn(player)
+		DataService:Push(player)
+		return true, "Vehicle parked."
+	end, 1)
+end
+
+function VehicleService:Start()
+	Players.PlayerRemoving:Connect(function(player)
+		local model = activeVehicles[player]
+		if model then
+			model:Destroy()
+		end
+		activeVehicles[player] = nil
+		lastSpawn[player] = nil
+	end)
+end
+
+return VehicleService
+]]></ProtectedString></Properties></Item></Item></Item></Item><Item class="ServerStorage" referent="RBX0000001A"><Properties><string name="Name">ServerStorage</string></Properties><Item class="Folder" referent="RBX00000018"><Properties><string name="Name">HouseModels</string></Properties></Item><Item class="Folder" referent="RBX00000019"><Properties><string name="Name">VehicleModels</string></Properties></Item></Item><Item class="StarterPlayer" referent="RBX00000028"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX00000027"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX00000026"><Properties><string name="Name">Client</string><ProtectedString name="Source"><![CDATA[--[[
+	Sunset City RP - client entry point.
+	Same lifecycle as the server: Init() everything, then Start() everything.
+]]
+
+local Controllers = script.Controllers
+
+local LOAD_ORDER = {
+	"StateController",
+	"NotifyController",
+	"MenuController",
+	"MoneyController",
+	"JobController",
+	"HouseController",
+	"VehicleController",
+	"CustomizationController",
+}
+
+local loaded = {}
+for _, name in LOAD_ORDER do
+	loaded[name] = require(Controllers:WaitForChild(name))
+end
+
+for _, name in LOAD_ORDER do
+	local controller = loaded[name]
+	if controller.Init then
+		controller:Init()
+	end
+end
+
+for _, name in LOAD_ORDER do
+	local controller = loaded[name]
+	if controller.Start then
+		task.spawn(controller.Start, controller)
+	end
+end
+]]></ProtectedString></Properties><Item class="Folder" referent="RBX00000023"><Properties><string name="Name">Controllers</string></Properties><Item class="ModuleScript" referent="RBX0000001B"><Properties><string name="Name">CustomizationController</string><ProtectedString name="Source"><![CDATA[--[[
+	CustomizationController.luau
+	Style panel: cycle through whitelisted options, then save.
+	The server validates every choice and applies it to your character.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Customization = require(Shared.Config.Customization)
+
+local Kit = require(script.Parent.Parent.UI.Kit)
+local State = require(script.Parent.StateController)
+local Menu = require(script.Parent.MenuController)
+local Notify = require(script.Parent.NotifyController)
+
+local T = Kit.Theme
+
+-- Display order and labels for each outfit field.
+local FIELDS = {
+	{ Key = "SkinTone", Label = "Skin tone" },
+	{ Key = "Hair", Label = "Hair" },
+	{ Key = "Shirt", Label = "Shirt" },
+	{ Key = "Pants", Label = "Pants" },
+	{ Key = "BodyScale", Label = "Height" },
+}
+
+local CustomizationController = {}
+
+local draft: { [string]: string } = {}
+
+local function indexOf(list, id: string): number
+	for i, option in list do
+		if option.Id == id then
+			return i
+		end
+	end
+	return 1
+end
+
+local function resetDraft()
+	local saved = State.Current and State.Current.Outfit or Customization.Default
+	draft = {}
+	for _, field in FIELDS do
+		draft[field.Key] = saved[field.Key] or Customization.Default[field.Key]
+	end
+end
+
+local function renderStyle(content: ScrollingFrame, reason: string)
+	if reason == "open" or next(draft) == nil then
+		resetDraft()
+	end
+
+	Kit.label("Pick a look, then hit Save. Clothing marked \"My Avatar's\" keeps your own Roblox outfit.", {
+		TextSize = 13,
+		TextColor3 = T.Muted,
+		LayoutOrder = 0,
+	}).Parent = content
+
+	for index, field in FIELDS do
+		local options = Customization.Fields[field.Key]
+		local current = indexOf(options, draft[field.Key])
+		local option = options[current]
+
+		local card = Kit.card(index)
+		card.Parent = content
+		Kit.header(string.upper(field.Label), 0).Parent = card
+
+		local row = Kit.row(1)
+		row.Parent = card
+
+		local function step(delta: number)
+			local nextIndex = (current - 1 + delta) % #options + 1
+			draft[field.Key] = options[nextIndex].Id
+			Menu:Refresh()
+		end
+
+		Kit.button("◀", function()
+			step(-1)
+		end, { Size = UDim2.fromOffset(36, 34), LayoutOrder = 1, Parent = row }, "secondary")
+
+		if option.Color then
+			Kit.new("Frame", {
+				BackgroundColor3 = option.Color,
+				Size = UDim2.fromOffset(26, 26),
+				LayoutOrder = 2,
+				Parent = row,
+			}, { Kit.corner(13) })
+		end
+
+		Kit.label(option.Name, {
+			Font = T.FontBold,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			AutomaticSize = Enum.AutomaticSize.None,
+			Size = UDim2.new(0, 190, 1, 0),
+			TextYAlignment = Enum.TextYAlignment.Center,
+			LayoutOrder = 3,
+			Parent = row,
+		})
+
+		Kit.button("▶", function()
+			step(1)
+		end, { Size = UDim2.fromOffset(36, 34), LayoutOrder = 4, Parent = row }, "secondary")
+	end
+
+	local actions = Kit.row(#FIELDS + 1)
+	actions.Parent = content
+	Kit.button("Save outfit", function()
+		Notify.Request("SaveOutfit", draft)
+	end, { Size = UDim2.fromOffset(150, 36), LayoutOrder = 1, Parent = actions })
+	Kit.button("Undo", function()
+		resetDraft()
+		Menu:Refresh()
+	end, { LayoutOrder = 2, Parent = actions }, "secondary")
+end
+
+function CustomizationController:Start()
+	Menu:AddPanel({ Id = "Style", Title = "Style", Icon = "👕", Order = 4, Render = renderStyle })
+end
+
+return CustomizationController
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001C"><Properties><string name="Name">HouseController</string><ProtectedString name="Source"><![CDATA[--[[
+	HouseController.luau
+	Houses panel: go home, move between owned houses, buy new ones.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Houses = require(Shared.Config.Houses)
+local Format = require(Shared.Format)
+
+local Kit = require(script.Parent.Parent.UI.Kit)
+local State = require(script.Parent.StateController)
+local Menu = require(script.Parent.MenuController)
+local Notify = require(script.Parent.NotifyController)
+
+local T = Kit.Theme
+
+local HouseController = {}
+
+local function renderHouses(content: ScrollingFrame)
+	local state = State.Current
+	if not state then
+		Kit.label("Loading...", { Parent = content })
+		return
+	end
+
+	local home = Kit.card(0)
+	home.Parent = content
+	Kit.header("YOUR PLOT", 0).Parent = home
+	Kit.label(
+		if state.PlotName then `You live on {state.PlotName}.` else "No free plot on this server right now.",
+		{ LayoutOrder = 1 }
+	).Parent =
+		home
+	if state.PlotName then
+		Kit.button("🏠 Go Home", function()
+			Notify.Request("GoHome")
+		end, { LayoutOrder = 2, Parent = home })
+	end
+
+	for index, entry in Format.Sorted(Houses) do
+		local info = entry.Info
+		local owned = state.OwnedHouses[entry.Id] == true
+		local equipped = state.EquippedHouse == entry.Id
+
+		local card = Kit.card(index)
+		card.Parent = content
+		Kit.label(info.DisplayName, { Font = T.FontBold, TextSize = 18, LayoutOrder = 1 }).Parent = card
+		Kit.label(
+			if owned then "Owned" elseif info.Price == 0 then "Free" else Format.Money(info.Price),
+			{ TextSize = 14, TextColor3 = if owned then T.Success else T.Muted, LayoutOrder = 2 }
+		).Parent =
+			card
+
+		if equipped then
+			Kit.button("Living here", nil, { LayoutOrder = 3, Parent = card }, "disabled")
+		elseif owned then
+			Kit.button("Move In", function()
+				Notify.Request("EquipHouse", entry.Id)
+			end, { LayoutOrder = 3, Parent = card }, "secondary")
+		else
+			Kit.button(`Buy {Format.Money(info.Price)}`, function()
+				Notify.Request("BuyHouse", entry.Id)
+			end, { LayoutOrder = 3, Size = UDim2.fromOffset(150, 34), Parent = card })
+		end
+	end
+end
+
+function HouseController:Start()
+	Menu:AddPanel({ Id = "Houses", Title = "Houses", Icon = "🏡", Order = 2, Render = renderHouses })
+end
+
+return HouseController
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001D"><Properties><string name="Name">JobController</string><ProtectedString name="Source"><![CDATA[--[[
+	JobController.luau
+	Jobs panel (clock in / out) and hides task prompts for jobs you're not on.
+]]
+
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Jobs = require(Shared.Config.Jobs)
+local Format = require(Shared.Format)
+
+local Kit = require(script.Parent.Parent.UI.Kit)
+local State = require(script.Parent.StateController)
+local Menu = require(script.Parent.MenuController)
+local Notify = require(script.Parent.NotifyController)
+
+local T = Kit.Theme
+local TASK_TAG = "JobTask"
+
+local JobController = {}
+
+local function currentJob(): string?
+	return State.Current and State.Current.Job
+end
+
+-- Prompt visibility is set locally, so it only affects this player's screen.
+local function updatePrompt(taskPart: Instance)
+	local prompt = taskPart:FindFirstChild("JobPrompt")
+	if prompt and prompt:IsA("ProximityPrompt") then
+		prompt.Enabled = taskPart:GetAttribute("JobId") == currentJob()
+	end
+end
+
+local function updateAllPrompts()
+	for _, taskPart in CollectionService:GetTagged(TASK_TAG) do
+		updatePrompt(taskPart)
+	end
+end
+
+local function watchTask(taskPart: Instance)
+	updatePrompt(taskPart)
+	taskPart.ChildAdded:Connect(function(child)
+		if child.Name == "JobPrompt" then
+			updatePrompt(taskPart)
+		end
+	end)
+end
+
+local function renderJobs(content: ScrollingFrame)
+	local job = currentJob()
+
+	if job and Jobs[job] then
+		local onShift = Kit.card(0)
+		onShift.Parent = content
+		Kit.header("ON SHIFT", 0).Parent = onShift
+		Kit.label(`You're working as {Jobs[job].DisplayName}. Find glowing task spots to earn bonuses.`, {
+			LayoutOrder = 1,
+		}).Parent = onShift
+		Kit.button("Clock Out", function()
+			Notify.Request("ClockOut")
+		end, { LayoutOrder = 2, Parent = onShift }, "secondary")
+	end
+
+	for index, entry in Format.Sorted(Jobs) do
+		local info = entry.Info
+		local card = Kit.card(index)
+		card.Parent = content
+
+		Kit.label(info.DisplayName, { Font = T.FontBold, TextSize = 18, LayoutOrder = 1 }).Parent = card
+		Kit.label(info.Description, { TextSize = 14, TextColor3 = T.Muted, LayoutOrder = 2 }).Parent = card
+		Kit.label(
+			`{Format.Money(info.WagePerMinute)}/min  •  {Format.Money(info.TaskPay)} per task`,
+			{ TextSize = 14, TextColor3 = T.Success, LayoutOrder = 3 }
+		).Parent =
+			card
+
+		if job == entry.Id then
+			Kit.button("Current job", nil, { LayoutOrder = 4, Parent = card }, "disabled")
+		else
+			Kit.button("Clock In", function()
+				Notify.Request("ClockIn", entry.Id)
+			end, { LayoutOrder = 4, Parent = card })
+		end
+	end
+end
+
+function JobController:Start()
+	for _, taskPart in CollectionService:GetTagged(TASK_TAG) do
+		watchTask(taskPart)
+	end
+	CollectionService:GetInstanceAddedSignal(TASK_TAG):Connect(watchTask)
+	State:Observe(updateAllPrompts)
+
+	Menu:AddPanel({ Id = "Jobs", Title = "Jobs", Icon = "💼", Order = 1, Render = renderJobs })
+end
+
+return JobController
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001E"><Properties><string name="Name">MenuController</string><ProtectedString name="Source"><![CDATA[--[[
+	MenuController.luau
+	Sidebar of tabs + one shared window. Feature controllers register panels:
+
+	  Menu:AddPanel({
+	      Id = "Jobs", Title = "Jobs", Icon = "💼", Order = 1,
+	      Render = function(content: ScrollingFrame, reason: "open" | "state") ... end,
+	  })
+
+	Render is called with reason "open" when the panel opens, "state" when the
+	server sends new state, and "refresh" on Menu:Refresh(). Reset local drafts
+	only on "open".
+]]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local Kit = require(script.Parent.Parent.UI.Kit)
+local State = require(script.Parent.StateController)
+
+local T = Kit.Theme
+
+export type Panel = {
+	Id: string,
+	Title: string,
+	Icon: string,
+	Order: number,
+	Render: (ScrollingFrame, string) -> (),
+}
+
+local Menu = {}
+
+local panels: { [string]: Panel } = {}
+local tabButtons: { [string]: TextButton } = {}
+local openId: string? = nil
+
+local screen: ScreenGui
+local sidebar: Frame
+local window: Frame
+local titleLabel: TextLabel
+local content: ScrollingFrame
+
+local function render(reason: string)
+	if not openId then
+		return
+	end
+	local panel = panels[openId]
+	local scroll = content.CanvasPosition
+	Kit.clear(content)
+	local ok, err = pcall(panel.Render, content, reason)
+	if not ok then
+		warn(`[Menu] {panel.Id} render failed: {err}`)
+	end
+	if reason ~= "open" then
+		content.CanvasPosition = scroll
+	end
+end
+
+local function styleTabs()
+	for id, button in tabButtons do
+		local stroke = button:FindFirstChildOfClass("UIStroke")
+		if stroke then
+			stroke.Transparency = if id == openId then 0 else 1
+		end
+	end
+end
+
+function Menu:Open(id: string)
+	if not panels[id] then
+		return
+	end
+	openId = id
+	titleLabel.Text = `{panels[id].Icon}  {panels[id].Title}`
+	window.Visible = true
+	content.CanvasPosition = Vector2.zero
+	styleTabs()
+	render("open")
+end
+
+-- Re-render the open panel without resetting it (keeps drafts + scroll).
+function Menu:Refresh()
+	render("refresh")
+end
+
+function Menu:Close()
+	openId = nil
+	window.Visible = false
+	styleTabs()
+end
+
+function Menu:Toggle(id: string)
+	if openId == id then
+		self:Close()
+	else
+		self:Open(id)
+	end
+end
+
+function Menu:AddPanel(panel: Panel)
+	panels[panel.Id] = panel
+
+	local button = Kit.new("TextButton", {
+		Name = panel.Id,
+		Text = `{panel.Icon}\n{panel.Title}`,
+		TextColor3 = T.Text,
+		Font = T.FontBold,
+		TextSize = 12,
+		BackgroundColor3 = T.Panel,
+		BackgroundTransparency = 0.1,
+		Size = UDim2.fromOffset(68, 58),
+		LayoutOrder = panel.Order,
+		Parent = sidebar,
+	}, {
+		Kit.corner(12),
+		Kit.new("UIStroke", { Color = T.Accent, Thickness = 2, Transparency = 1 }),
+	})
+	button.Activated:Connect(function()
+		Menu:Toggle(panel.Id)
+	end)
+	tabButtons[panel.Id] = button
+end
+
+function Menu:Init()
+	screen = Kit.new("ScreenGui", {
+		Name = "SunsetMenu",
+		ResetOnSpawn = false,
+		DisplayOrder = 10,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
+	})
+
+	-- Scale down a bit on small (phone) screens.
+	local uiScale = Kit.new("UIScale", { Parent = screen })
+	local function rescale()
+		local camera = workspace.CurrentCamera
+		local height = camera and camera.ViewportSize.Y or 720
+		uiScale.Scale = math.clamp(height / 720, 0.65, 1)
+	end
+	rescale()
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
+	end
+
+	sidebar = Kit.new("Frame", {
+		Name = "Sidebar",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 12, 0.5, 0),
+		Size = UDim2.fromOffset(68, 400),
+		Parent = screen,
+	}, {
+		Kit.new("UIListLayout", {
+			Padding = UDim.new(0, 8),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			VerticalAlignment = Enum.VerticalAlignment.Center,
+		}),
+	})
+
+	window = Kit.new("Frame", {
+		Name = "Window",
+		BackgroundColor3 = T.Background,
+		BackgroundTransparency = 0.04,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 92, 0.5, 0),
+		Size = UDim2.fromOffset(420, 480),
+		Visible = false,
+		Parent = screen,
+	}, { Kit.corner(16), Kit.new("UIStroke", { Color = T.Card, Thickness = 1.5 }) })
+
+	local titleBar = Kit.new("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 48),
+		Parent = window,
+	}, { Kit.padding(12) })
+
+	titleLabel = Kit.label("", {
+		Font = T.FontBold,
+		TextSize = 20,
+		AutomaticSize = Enum.AutomaticSize.None,
+		Size = UDim2.new(1, -40, 1, 0),
+		TextYAlignment = Enum.TextYAlignment.Center,
+		Parent = titleBar,
+	})
+
+	Kit.button("✕", function()
+		Menu:Close()
+	end, {
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, 0, 0.5, 0),
+		Size = UDim2.fromOffset(30, 30),
+		Parent = titleBar,
+	}, "secondary")
+
+	content = Kit.new("ScrollingFrame", {
+		Name = "Content",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(0, 48),
+		Size = UDim2.new(1, 0, 1, -48),
+		CanvasSize = UDim2.new(),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 5,
+		ScrollBarImageColor3 = T.Accent,
+		Parent = window,
+	}, {
+		Kit.list(10),
+		Kit.new("UIPadding", {
+			PaddingLeft = UDim.new(0, 12),
+			PaddingRight = UDim.new(0, 16),
+			PaddingBottom = UDim.new(0, 12),
+		}),
+	})
+
+	-- Keyboard shortcut: M closes the open menu.
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if not processed and input.KeyCode == Enum.KeyCode.M and openId then
+			Menu:Close()
+		end
+	end)
+end
+
+function Menu:Start()
+	State:Observe(function()
+		render("state")
+	end)
+end
+
+return Menu
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX0000001F"><Properties><string name="Name">MoneyController</string><ProtectedString name="Source"><![CDATA[--[[
+	MoneyController.luau
+	The money HUD (top-right) and the Bank panel.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Format = require(Shared.Format)
+local Jobs = require(Shared.Config.Jobs)
+
+local Kit = require(script.Parent.Parent.UI.Kit)
+local State = require(script.Parent.StateController)
+local Menu = require(script.Parent.MenuController)
+local Notify = require(script.Parent.NotifyController)
+
+local T = Kit.Theme
+
+local MoneyController = {}
+
+local cashLabel: TextLabel
+local bankLabel: TextLabel
+local jobLabel: TextLabel
+local draftAmount = ""
+
+local function buildHud()
+	local gui = Kit.new("ScreenGui", {
+		Name = "SunsetHud",
+		ResetOnSpawn = false,
+		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
+	})
+	local hud = Kit.new("Frame", {
+		BackgroundColor3 = T.Background,
+		BackgroundTransparency = 0.15,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -12, 0, 12),
+		Size = UDim2.fromOffset(190, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Parent = gui,
+	}, { Kit.corner(12), Kit.padding(10), Kit.list(2) })
+
+	cashLabel = Kit.label("$0", { Font = T.FontBold, TextSize = 22, TextColor3 = T.Success, LayoutOrder = 1, Parent = hud })
+	bankLabel = Kit.label("Bank: $0", { TextSize = 14, TextColor3 = T.Muted, LayoutOrder = 2, Parent = hud })
+	jobLabel = Kit.label("Unemployed", { TextSize = 14, TextColor3 = T.Accent, LayoutOrder = 3, Parent = hud })
+end
+
+local function updateHud(state)
+	cashLabel.Text = Format.Money(state.Cash)
+	bankLabel.Text = `Bank: {Format.Money(state.Bank)}`
+	local job = state.Job and Jobs[state.Job]
+	jobLabel.Text = if job then `On shift: {job.DisplayName}` else "Off duty"
+end
+
+local function renderBank(content: ScrollingFrame, reason: string)
+	local state = State.Current
+	if not state then
+		Kit.label("Loading...", { Parent = content })
+		return
+	end
+	if reason == "open" then
+		draftAmount = ""
+	end
+
+	local balances = Kit.card(1)
+	balances.Parent = content
+	Kit.header("BALANCES", 0).Parent = balances
+	Kit.label(`Cash: {Format.Money(state.Cash)}`, { Font = T.FontBold, TextSize = 18, LayoutOrder = 1 }).Parent = balances
+	Kit.label(`Bank: {Format.Money(state.Bank)}`, { Font = T.FontBold, TextSize = 18, LayoutOrder = 2 }).Parent = balances
+	Kit.label("Purchases use cash first, then your bank balance.", { TextSize = 13, TextColor3 = T.Muted, LayoutOrder = 3 }).Parent =
+		balances
+
+	local transfer = Kit.card(2)
+	transfer.Parent = content
+	Kit.header("TRANSFER", 0).Parent = transfer
+
+	local input = Kit.new("TextBox", {
+		Text = draftAmount,
+		PlaceholderText = "Amount",
+		ClearTextOnFocus = false,
+		BackgroundColor3 = T.Panel,
+		TextColor3 = T.Text,
+		PlaceholderColor3 = T.Muted,
+		Font = T.Font,
+		TextSize = 16,
+		Size = UDim2.new(1, 0, 0, 36),
+		LayoutOrder = 1,
+		Parent = transfer,
+	}, { Kit.corner(8) })
+	input:GetPropertyChangedSignal("Text"):Connect(function()
+		local digitsOnly = input.Text:gsub("%D", "")
+		if digitsOnly ~= input.Text then
+			input.Text = digitsOnly
+		end
+		draftAmount = digitsOnly
+	end)
+
+	local buttons = Kit.row(2)
+	buttons.Parent = transfer
+	local function send(direction: string)
+		local amount = tonumber(draftAmount)
+		if not amount then
+			Notify.Show("Enter an amount first.", "error")
+			return
+		end
+		if Notify.Request("BankTransfer", direction, amount) then
+			draftAmount = ""
+		end
+	end
+	Kit.button("Deposit", function()
+		send("Deposit")
+	end, { LayoutOrder = 1, Parent = buttons })
+	Kit.button("Withdraw", function()
+		send("Withdraw")
+	end, { LayoutOrder = 2, Parent = buttons }, "secondary")
+	Kit.button("All cash", function()
+		draftAmount = tostring(state.Cash)
+		input.Text = draftAmount
+	end, { LayoutOrder = 3, Size = UDim2.fromOffset(100, 34), Parent = buttons }, "secondary")
+
+	local stats = Kit.card(3)
+	stats.Parent = content
+	Kit.header("CAREER STATS", 0).Parent = stats
+	Kit.label(`Total earned: {Format.Money(state.Stats.TotalEarned)}`, { LayoutOrder = 1 }).Parent = stats
+	Kit.label(`Tasks completed: {state.Stats.TasksCompleted}`, { LayoutOrder = 2 }).Parent = stats
+	Kit.label(`Minutes worked: {state.Stats.MinutesWorked}`, { LayoutOrder = 3 }).Parent = stats
+end
+
+function MoneyController:Init()
+	buildHud()
+end
+
+function MoneyController:Start()
+	State:Observe(updateHud)
+	Menu:AddPanel({ Id = "Bank", Title = "Bank", Icon = "🏦", Order = 5, Render = renderBank })
+end
+
+return MoneyController
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000020"><Properties><string name="Name">NotifyController</string><ProtectedString name="Source"><![CDATA[--[[
+	NotifyController.luau
+	Toast notifications, plus Notify.Request(): call a server action and show
+	its result message automatically.
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
+local Kit = require(script.Parent.Parent.UI.Kit)
+
+local T = Kit.Theme
+local TOAST_TIME = 3.5
+
+local Notify = {}
+
+local container: Frame
+
+function Notify.Show(message: string, kind: string?)
+	if not container then
+		return
+	end
+	local stripe = if kind == "success" then T.Success elseif kind == "error" then T.Error else T.Accent
+
+	local toast = Kit.new("Frame", {
+		BackgroundColor3 = T.Panel,
+		BackgroundTransparency = 0.05,
+		Size = UDim2.fromOffset(340, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = -math.floor(os.clock() * 1000),
+		Parent = container,
+	}, {
+		Kit.corner(10),
+		Kit.new("UIPadding", {
+			PaddingTop = UDim.new(0, 10),
+			PaddingBottom = UDim.new(0, 10),
+			PaddingLeft = UDim.new(0, 16),
+			PaddingRight = UDim.new(0, 12),
+		}),
+		Kit.new("UIStroke", { Color = stripe, Thickness = 1.5 }),
+		Kit.label(message, { TextSize = 15, TextXAlignment = Enum.TextXAlignment.Center }),
+	})
+
+	task.delay(TOAST_TIME, function()
+		local tween = TweenService:Create(toast, TweenInfo.new(0.3), { BackgroundTransparency = 1 })
+		for _, d in toast:GetDescendants() do
+			if d:IsA("TextLabel") then
+				TweenService:Create(d, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			elseif d:IsA("UIStroke") then
+				TweenService:Create(d, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+			end
+		end
+		tween:Play()
+		tween.Completed:Wait()
+		toast:Destroy()
+	end)
+end
+
+-- Invoke a server action (see Shared/Net) and toast the result.
+function Notify.Request(name: string, ...: any): boolean
+	local ok, success, message = pcall(function(...)
+		return Net.Function(name):InvokeServer(...)
+	end, ...)
+	if not ok then
+		Notify.Show("Connection hiccup, try again.", "error")
+		return false
+	end
+	if message then
+		Notify.Show(message, if success then "success" else "error")
+	end
+	return success == true
+end
+
+function Notify:Init()
+	local gui = Kit.new("ScreenGui", {
+		Name = "SunsetNotifications",
+		ResetOnSpawn = false,
+		DisplayOrder = 20,
+		Parent = Players.LocalPlayer:WaitForChild("PlayerGui"),
+	})
+	container = Kit.new("Frame", {
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		Size = UDim2.fromOffset(340, 400),
+		Parent = gui,
+	}, {
+		Kit.new("UIListLayout", {
+			Padding = UDim.new(0, 6),
+			SortOrder = Enum.SortOrder.LayoutOrder,
+			HorizontalAlignment = Enum.HorizontalAlignment.Center,
+		}),
+	})
+
+	Net.Event("Notify").OnClientEvent:Connect(Notify.Show)
+end
+
+return Notify
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000021"><Properties><string name="Name">StateController</string><ProtectedString name="Source"><![CDATA[--[[
+	StateController.luau
+	Holds the latest player state sent by the server.
+	  State.Current           -> latest state table (or nil while loading)
+	  State:Observe(callback) -> callback(state) now (if loaded) and on every change
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Net = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Net"))
+
+local State = {}
+State.Current = nil :: { [string]: any }?
+
+local listeners: { (any) -> () } = {}
+
+local function set(newState)
+	State.Current = newState
+	for _, callback in listeners do
+		task.spawn(callback, newState)
+	end
+end
+
+function State:Observe(callback: (any) -> ())
+	table.insert(listeners, callback)
+	if State.Current then
+		task.spawn(callback, State.Current)
+	end
+end
+
+function State:Init()
+	Net.Event("StateChanged").OnClientEvent:Connect(set)
+end
+
+function State:Start()
+	task.spawn(function()
+		local ok, initial = Net.Function("GetState"):InvokeServer()
+		if ok and initial and not State.Current then
+			set(initial)
+		end
+	end)
+end
+
+return State
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX00000022"><Properties><string name="Name">VehicleController</string><ProtectedString name="Source"><![CDATA[--[[
+	VehicleController.luau
+	Vehicles panel: your garage (spawn / park) and the dealership.
+]]
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Vehicles = require(Shared.Config.Vehicles)
+local Format = require(Shared.Format)
+
+local Kit = require(script.Parent.Parent.UI.Kit)
+local State = require(script.Parent.StateController)
+local Menu = require(script.Parent.MenuController)
+local Notify = require(script.Parent.NotifyController)
+
+local T = Kit.Theme
+
+local VehicleController = {}
+
+local function renderVehicles(content: ScrollingFrame)
+	local state = State.Current
+	if not state then
+		Kit.label("Loading...", { Parent = content })
+		return
+	end
+
+	local order = 0
+	local function nextOrder()
+		order += 1
+		return order
+	end
+
+	Kit.header("MY GARAGE", nextOrder()).Parent = content
+	if state.ActiveVehicle then
+		local parked = Kit.card(nextOrder())
+		parked.Parent = content
+		local info = Vehicles[state.ActiveVehicle]
+		Kit.label(`{info and info.DisplayName or state.ActiveVehicle} is out.`, { LayoutOrder = 1 }).Parent = parked
+		Kit.button("Park it", function()
+			Notify.Request("DespawnVehicle")
+		end, { LayoutOrder = 2, Parent = parked }, "secondary")
+	end
+
+	local sorted = Format.Sorted(Vehicles)
+	for _, entry in sorted do
+		if state.OwnedVehicles[entry.Id] then
+			local card = Kit.card(nextOrder())
+			card.Parent = content
+			Kit.label(entry.Info.DisplayName, { Font = T.FontBold, TextSize = 17, LayoutOrder = 1 }).Parent = card
+			Kit.label(entry.Info.Category, { TextSize = 13, TextColor3 = T.Muted, LayoutOrder = 2 }).Parent = card
+			Kit.button("Spawn", function()
+				Notify.Request("SpawnVehicle", entry.Id)
+			end, { LayoutOrder = 3, Parent = card })
+		end
+	end
+
+	Kit.header("DEALERSHIP", nextOrder()).Parent = content
+	local anyForSale = false
+	for _, entry in sorted do
+		if not state.OwnedVehicles[entry.Id] then
+			anyForSale = true
+			local card = Kit.card(nextOrder())
+			card.Parent = content
+			Kit.label(entry.Info.DisplayName, { Font = T.FontBold, TextSize = 17, LayoutOrder = 1 }).Parent = card
+			Kit.label(`{entry.Info.Category}  •  {Format.Money(entry.Info.Price)}`, {
+				TextSize = 13,
+				TextColor3 = T.Muted,
+				LayoutOrder = 2,
+			}).Parent = card
+			Kit.button(`Buy {Format.Money(entry.Info.Price)}`, function()
+				Notify.Request("BuyVehicle", entry.Id)
+			end, { LayoutOrder = 3, Size = UDim2.fromOffset(150, 34), Parent = card })
+		end
+	end
+	if not anyForSale then
+		Kit.label("You own every vehicle. Collector status unlocked. 🏆", { LayoutOrder = nextOrder() }).Parent = content
+	end
+end
+
+function VehicleController:Start()
+	Menu:AddPanel({ Id = "Vehicles", Title = "Vehicles", Icon = "🚗", Order = 3, Render = renderVehicles })
+end
+
+return VehicleController
+]]></ProtectedString></Properties></Item></Item><Item class="Folder" referent="RBX00000025"><Properties><string name="Name">UI</string></Properties><Item class="ModuleScript" referent="RBX00000024"><Properties><string name="Name">Kit</string><ProtectedString name="Source"><![CDATA[--[[
+	Kit.luau
+	Tiny UI helper library + the Sunset City theme. Everything in the menus is
+	built from these so restyling the whole game is a one-file job.
+]]
+
+local Kit = {}
+
+Kit.Theme = {
+	Background = Color3.fromRGB(26, 20, 36),
+	Panel = Color3.fromRGB(38, 30, 52),
+	Card = Color3.fromRGB(52, 41, 70),
+	Accent = Color3.fromRGB(255, 138, 76), -- sunset orange
+	Accent2 = Color3.fromRGB(232, 74, 122), -- dusk pink
+	Text = Color3.fromRGB(255, 244, 232),
+	Muted = Color3.fromRGB(186, 170, 200),
+	Success = Color3.fromRGB(96, 214, 140),
+	Error = Color3.fromRGB(255, 96, 96),
+	Disabled = Color3.fromRGB(90, 82, 104),
+	Font = Enum.Font.GothamMedium,
+	FontBold = Enum.Font.GothamBold,
+}
+
+local T = Kit.Theme
+
+function Kit.new(className: string, props: { [string]: any }?, children: { Instance }?): any
+	local instance = Instance.new(className)
+	local parent = nil
+	if props then
+		for key, value in props do
+			if key == "Parent" then
+				parent = value
+			else
+				(instance :: any)[key] = value
+			end
+		end
+	end
+	if children then
+		for _, child in children do
+			child.Parent = instance
+		end
+	end
+	if parent then
+		instance.Parent = parent
+	end
+	return instance
+end
+
+function Kit.corner(radius: number?): UICorner
+	return Kit.new("UICorner", { CornerRadius = UDim.new(0, radius or 10) })
+end
+
+function Kit.padding(px: number): UIPadding
+	local p = UDim.new(0, px)
+	return Kit.new("UIPadding", { PaddingTop = p, PaddingBottom = p, PaddingLeft = p, PaddingRight = p })
+end
+
+function Kit.list(gap: number?, horizontal: boolean?): UIListLayout
+	return Kit.new("UIListLayout", {
+		Padding = UDim.new(0, gap or 8),
+		FillDirection = if horizontal then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical,
+		SortOrder = Enum.SortOrder.LayoutOrder,
+		VerticalAlignment = if horizontal then Enum.VerticalAlignment.Center else Enum.VerticalAlignment.Top,
+	})
+end
+
+function Kit.label(text: string, props: { [string]: any }?): TextLabel
+	local base = {
+		Text = text,
+		BackgroundTransparency = 1,
+		TextColor3 = T.Text,
+		Font = T.Font,
+		TextSize = 16,
+		TextXAlignment = Enum.TextXAlignment.Left,
+		TextWrapped = true,
+		AutomaticSize = Enum.AutomaticSize.Y,
+		Size = UDim2.new(1, 0, 0, 0),
+	}
+	if props then
+		for k, v in props do
+			base[k] = v
+		end
+	end
+	return Kit.new("TextLabel", base)
+end
+
+-- Gradient pill button. `style`: "primary" | "secondary" | "disabled"
+function Kit.button(text: string, onClick: (() -> ())?, props: { [string]: any }?, style: string?): TextButton
+	local kind = style or "primary"
+	local base = {
+		Text = text,
+		AutoButtonColor = kind ~= "disabled",
+		Active = kind ~= "disabled",
+		BackgroundColor3 = if kind == "primary" then Color3.new(1, 1, 1) elseif kind == "secondary" then T.Card else T.Disabled,
+		TextColor3 = if kind == "primary" then Color3.fromRGB(40, 20, 30) else T.Text,
+		Font = T.FontBold,
+		TextSize = 15,
+		Size = UDim2.fromOffset(120, 34),
+	}
+	if props then
+		for k, v in props do
+			base[k] = v
+		end
+	end
+
+	local children: { Instance } = { Kit.corner(17) }
+	if kind == "primary" then
+		table.insert(
+			children,
+			Kit.new("UIGradient", {
+				Color = ColorSequence.new(T.Accent, T.Accent2),
+				Rotation = 0,
+			})
+		)
+	end
+
+	local button = Kit.new("TextButton", base, children)
+	if onClick and kind ~= "disabled" then
+		local busy = false
+		button.Activated:Connect(function()
+			if busy then
+				return
+			end
+			busy = true
+			local ok, err = pcall(onClick)
+			busy = false
+			if not ok then
+				warn(`[Kit] Button "{text}" errored: {err}`)
+			end
+		end)
+	end
+	return button
+end
+
+-- A rounded card with vertical layout; returns the card frame.
+function Kit.card(layoutOrder: number?): Frame
+	return Kit.new("Frame", {
+		BackgroundColor3 = T.Card,
+		Size = UDim2.new(1, 0, 0, 0),
+		AutomaticSize = Enum.AutomaticSize.Y,
+		LayoutOrder = layoutOrder or 0,
+	}, { Kit.corner(12), Kit.padding(12), Kit.list(6) })
+end
+
+-- Horizontal row (e.g. info on the left, button on the right).
+function Kit.row(layoutOrder: number?): Frame
+	return Kit.new("Frame", {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, 0, 0, 34),
+		LayoutOrder = layoutOrder or 0,
+	}, { Kit.list(8, true) })
+end
+
+function Kit.header(text: string, layoutOrder: number?): TextLabel
+	return Kit.label(text, {
+		Font = T.FontBold,
+		TextSize = 14,
+		TextColor3 = T.Accent,
+		LayoutOrder = layoutOrder or 0,
+	})
+end
+
+-- Remove everything except layout/padding objects.
+function Kit.clear(container: Instance)
+	for _, child in container:GetChildren() do
+		if not child:IsA("UIBase") then
+			child:Destroy()
+		end
+	end
+end
+
+return Kit
+]]></ProtectedString></Properties></Item></Item></Item></Item></Item></roblox>

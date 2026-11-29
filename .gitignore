@@ -1,6 +1,7 @@
 # Rojo build output
 *.rbxl
 *.rbxlx
+!build/SunsetCityRP.rbxlx
 *.rbxm
 *.rbxmx
 !assets/**/*.rbxm
